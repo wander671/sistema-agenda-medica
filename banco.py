@@ -1,5 +1,6 @@
 import sqlite3
 import os
+from werkzeug.security import generate_password_hash
 
 def conectar():
     """
@@ -65,11 +66,13 @@ def inicializar_banco():
     )
     """)
 
-    # 5. Insere o usuário admin (INSERT OR IGNORE evita erro se ele já existir)
+    # 5 Insere o usuário admin com senha criptografada (Hash)
+    senha_criptografada = generate_password_hash("123")
+    
     cursor.execute("""
     INSERT OR IGNORE INTO usuarios (usuario, senha)
     VALUES (?, ?)
-    """, ("admin", "123"))
+    """, ("admin", senha_criptografada))
 
     # 6. Insere médicos de teste apenas se a tabela estiver vazia
     cursor.execute("SELECT COUNT(*) FROM medicos")

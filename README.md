@@ -36,6 +36,7 @@ A aplicação também foi preparada para execução utilizando **Docker e Docker
 - Validação de acesso
 - Interface de login responsiva
 - Mostrar/ocultar senha
+- Hashing de senhas (`werkzeug.security`) para armazenamento seguro de credenciais
 
 ### 📊 Dashboard
 - Visualização das consultas cadastradas

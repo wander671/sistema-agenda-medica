@@ -1,5 +1,6 @@
 from flask import Flask, render_template, request, session, redirect, jsonify
 from banco import conectar, inicializar_banco
+from werkzeug.security import generate_password_hash, check_password_hash
 import requests
 import sqlite3
 
@@ -18,37 +19,30 @@ def inicio():
 
 
 # Rota que aceita exibições de página (GET) e envios de formulário (POST)
-@app.route("/login", methods=["GET", "POST"])
+@app.route("/login", methods=["POST"])
 def login():
 
-    # Se o usuario clicou no botão Entrar
-    if request.method == "POST":
+    # Recebe os dados do formulário
+    usuario_digitado = request.form.get('usuario')
+    senha_digitada = request.form.get('senha')
 
-        usuario = request.form["usuario"]
-        senha = request.form["senha"]
+    # Abre a conexão com o banco de dados
+    conexao = conectar()
+    cursor = conexao.cursor()
 
-        conexao = conectar()
-        cursor = conexao.cursor()
+    # Busca o usuário no banco de dados
+    cursor.execute("SELECT * FROM usuarios WHERE usuario = ?", (usuario_digitado,))
+    usuario_banco = cursor.fetchone()
+    conexao.close()
 
-        cursor.execute(
-            "SELECT* FROM usuarios WHERE usuario = ? AND senha = ?",
-            (usuario, senha)
-        )
-
-        usuario_encontrado = cursor.fetchone()
-
-        conexao.close()
-
-        if usuario_encontrado:
-            # Guarda o nome do usuário na sessão
-            session["usuario"] = usuario
-
-            # Vai para a dashboard
-            return redirect("/dashboard")
-
-        return "Usuário ou senha inválidos!"
-
-    return render_template("login.html")
+    # Verifica se o usuário existe e se a senha está correta
+    if usuario_banco and check_password_hash(usuario_banco["senha"], senha_digitada):
+        # Armazena o usuário na sessão
+        session["usuario"] = usuario_banco["usuario"]
+        return redirect("/dashboard") # Redireciona para o dashboard
+    else:
+        # Retorna para a página de login com uma mensagem de erro
+        return render_template("login.html", erro="Usuário ou senha incorretos.")
 
 
 
