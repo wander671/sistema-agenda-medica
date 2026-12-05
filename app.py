@@ -1,4 +1,4 @@
-from flask import Flask, render_template, request, session, redirect, jsonify
+from flask import Flask, render_template, request, session, redirect, jsonify, url_for
 from banco import conectar, inicializar_banco
 from werkzeug.security import generate_password_hash, check_password_hash
 import requests
@@ -39,7 +39,7 @@ def login():
     if usuario_banco and check_password_hash(usuario_banco["senha"], senha_digitada):
         # Armazena o usuário na sessão
         session["usuario"] = usuario_banco["usuario"]
-        return redirect("/dashboard") # Redireciona para o dashboard
+        return redirect(url_for("dashboard")) # Redireciona para o dashboard
     else:
         # Retorna para a página de login com uma mensagem de erro
         return render_template("login.html", erro="Usuário ou senha incorretos.")
@@ -213,21 +213,21 @@ def dashboard():
 
     # Verifica se existe um usuário logado
     if "usuario" not in session:
-        return redirect("/login")
+        return redirect(url_for("login"))
 
     return render_template("dashboard.html", usuario=session["usuario"])
 
 
 
 # Define a rota para o encerramento da sessão do usuário
-@app.route("/logout")
+@app.route("/logout", methods=["GET", "POST"])
 def logout():
 
-    # Apaga a sessão
-    session.clear()
+    # Remove o usuário da sessão para deslogar
+    session.pop("usuario", None)
 
     # Volta para o login
-    return redirect("/login")
+    return redirect(url_for("inicio"))
 
 
 # Define a rota '/usuarios-api' e associa à função abaixo
