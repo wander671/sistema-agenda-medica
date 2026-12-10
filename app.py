@@ -1,5 +1,5 @@
 from flask import Flask, render_template, request, session, redirect, jsonify, url_for
-from banco import conectar, inicializar_banco
+from banco import conectar, inicializar_banco, cadastrar_medico, listar_medicos, cadastrar_paciente, listar_pacientes,  atualizar_paciente, excluir_paciente, atualizar_medico, excluir_medico
 from werkzeug.security import generate_password_hash, check_password_hash
 import requests
 import sqlite3
@@ -270,6 +270,109 @@ def pagina_nao_encontrada(erro):
 @app.errorhandler(500)
 def erro_interno_servidor(erro):
     return render_template("500.html"), 500
+
+
+# Rota para listar e cadastrar médicos
+@app.route("/medicos", methods=["GET", "POST"])
+def medicos():
+    # Verifica se o usuário está logado na sessão
+    if "usuario" not in session:
+        return redirect(url_for("login"))
+
+    # Se o formulário foi enviado via POST (Cadastrar novo médico)
+    if request.method == "POST":
+        nome = request.form.get("nome", "").strip()
+        especialidade = request.form.get("especialidade", "").strip()
+
+       # valida se os campos não estão vazios
+        if nome and especialidade:
+          cadastrar_medico(nome, especialidade)
+          return redirect(url_for("medicos"))  # Redireciona para a mesma página para atualizar a lista
+
+    # Em requisições GET (ou se faltar dado no POST), carrega a lista atualizada de médicos do banco de dados    
+    lista_medicos = listar_medicos()
+    return render_template("medicos.html", medicos=lista_medicos, usuario=session["usuario"])
+
+
+
+@app.route("/pacientes", methods=["GET", "POST"])
+def pacientes():
+    # Exige usuário autenticado antes de acessar ou cadastrar pacientes
+    if "usuario" not in session:
+        return redirect(url_for("inicio"))
+
+    # Processa o envio do formulário de novo paciente (método POST)
+    if request.method == "POST":
+        nome = request.form.get("nome", "").strip()
+        idade_raw = request.form.get("idade", "").strip()
+
+        # Valida nome não vazio e converte idade para inteiro positivo
+        if nome and idade_raw.isdigit():
+            idade = int(idade_raw)
+            if idade > 0:
+                cadastrar_paciente(nome, idade)
+                return redirect(url_for("pacientes")) 
+
+    # Carrega a lista de pacientes para exibir no template
+    lista_pacientes = listar_pacientes()
+    return render_template("pacientes.html", pacientes=lista_pacientes,
+                           usuario=session["usuario"])
+
+
+
+@app.route("/medicos/<int:medico_id>/editar", methods=["POST"])
+def editar_medico(medico_id):
+    if "usuario" not in session:
+        return redirect(url_for("inicio"))
+
+    nome = request.form.get("nome", "").strip()
+    especialidade = request.form.get("especialidade", "").strip()
+
+    if nome and especialidade:
+        atualizar_medico(medico_id, nome, especialidade)
+
+    return redirect(url_for("medicos"))
+
+
+
+@app.route("/pacientes/<int:paciente_id>/excluir", methods=["POST"])
+def remover_medico(medico_id):
+    if "usuario" not in session:
+        return redirect(url_for("inicio"))
+
+    excluir_medico(medico_id)
+    return redirect(url_for("medicos"))
+
+
+
+@app.route("/pacientes/<int:paciente_id>/editar", methods=["POST"])
+def editar_paciente(paciente_id):
+    if "usuario" not in session:
+        return redirect(url_for("inicio"))
+
+    nome = request.form.get("nome", "").strip()
+    idade_raw = request.form.get("idade", "").strip()
+
+    if nome and idade_raw.isdigit():
+        idade = int(idade_raw)
+        if idade > 0:
+            atualizar_pacientes(paciente_id, nome, idade)
+
+    return redirect(url_for("pacientes"))
+
+
+
+@app.route("/pacientes/<int:paciente_id>/excluir", methods=["POST"])
+def remover_paciente(paciente_id):
+    if "usuario" not in session:
+        return redirect(url_for("inicio"))
+
+    excluir_paciente(paciente_id)
+    return redirect(url_for("pacientes"))
+
+
+
+         
 
 
 # Verifica se este arquivo de código está sendo executado diretamente pelo terminal

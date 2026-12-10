@@ -38,6 +38,18 @@ A aplicação também foi preparada para execução utilizando **Docker e Docker
 - Mostrar/ocultar senha
 - Hashing de senhas (`werkzeug.security`) para armazenamento seguro de credenciais
 
+## Funcionalidades Implementadas
+
+- **Autenticação e Sessão:** Login com senha criptografada (`werkzeug.security`), controle de sessão nas rotas e logout.
+- **Dashboard:** Visão geral das consultas com tabela interativa (Tabulator), navegação para Médicos e Pacientes e exclusão via API (`/api/consultas/<id>`).
+- **CRUD de Médicos (`/medicos`):** Cadastro, listagem, edição e exclusão de médicos no SQLite.
+- **CRUD de Pacientes (`/pacientes`):** Cadastro, listagem, edição e exclusão de pacientes no SQLite.
+- **Tratamento de Erros:** Páginas personalizadas para `404` e `500`.
+
+### Itens em andamento / Próximos passos
+- Ajustes na consulta/tela de Médicos e no comportamento dos filtros de busca do Dashboard.
+- Cadastro de consultas ligando médico e paciente pela interface.
+
 ### 📊 Dashboard
 - Visualização das consultas cadastradas
 - Interface moderna e responsiva

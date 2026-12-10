@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerenciamento de Médicos - Agenda Médica</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🩺 Gerenciamento de Médicos</h1>
+            <p>Logado como: <strong>{{ usuario }}</strong></p>
+            <nav>
+                <a href="{{ url_for('dashboard') }}" class="btn-voltar">← Voltar para o Dashboard</a>
+                <a href="{{ url_for('logout') }}" class="btn-sair">Sair</a>
+            </nav>
+        </header>
+
+        <main>
+            <!-- Formulário de Cadastro -->
+            <section class="card-formulario">
+                <h2>Cadastrar Novo Médico</h2>
+                <form action="/medicos" method="POST">
+                    <div class="form-group">
+                        <label for="nome">Nome do Médico:</label>
+                        <input type="text" id="nome" name="nome" required placeholder="Ex: Dr. Roberto">
+                    </div>
+                    <div class="form-group">
+                        <label for="especialidade">Especialidade:</label>
+                        <input type="text" id="especialidade" name="especialidade" required placeholder="Ex: Neurologista">
+                    </div>
+                    <button type="submit" class="btn-salvar">Salvar Médico</button>
+                </form>
+            </section>
+
+            <!-- Tabela de Listagem -->
+            <section class="card-tabela">
+                <h2>Médicos Cadastrados</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nome</th>
+                            <th>Especialidade</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for medico in medicos %}
+                        <tr>
+                            <td>{{ medico.id }}</td>
+                            <td>{{ medico.nome }}</td>
+                            <td>{{ medico.especialidade }}</td>
+                            <td>
+                                <a href="{{ url_for('editar_medico', medico_id=medico.id) }}" class="btn-editar">Editar</a>
+                                <a href="{{ url_for('remover_medico', medico_id=medico.id) }}" class="btn-excluir">Excluir</a>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="3">Nenhum médico cadastrado ainda.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </section>
+        </main>
+    </div>
+</body>
+</html>

@@ -90,3 +90,185 @@ def inicializar_banco():
     conexao.commit()
     conexao.close()
     print("Banco de dados verificado e inicializado com sucesso!")
+
+def cadastrar_medico(nome, especialidade):
+    """
+    Insere um novo médico no banco de dados.
+    """
+    conexao = conectar()
+    if conexao is None:
+        return False
+
+    try:
+        cursor = conexao.cursor()
+        cursor.execute("INSERT INTO medicos (nome, especialidade) VALUES (?, ?)", (nome, especialidade))
+
+        conexao.commit()
+        return True
+    except sqlite3.Error as erro:
+        print(f"ERRO ao cadastrar médico: {erro}")
+        return False
+    finally:
+        conexao.close()
+
+
+def listar_medicos():
+    """
+    Retorna uma lista de todos os médicos cadastrados no banco de dados.
+    """
+    conexao = conectar()
+    if conexao is None:
+        return []
+    
+    
+    try:
+        cursor = conexao.cursor()
+        cursor.execute("SELECT * FROM medicos")
+        medicos = cursor.fetchall()
+        return medicos
+    except sqlite3.Error as erro:
+        print(f"ERRO ao listar médicos: {erro}")
+        return []
+    finally:
+        conexao.close()
+
+
+
+def cadastrar_paciente(nome, idade):
+    """
+    Insere um novo paciente no banco de dados.
+    """
+
+    conexao = conectar()
+    if conexao is None:
+        return False
+
+    try:
+        cursor = conexao.cursor()
+        cursor.execute("INSERT INTO pacientes (nome, idade) VALUES (?, ?)",
+                       (nome, idade)
+        )
+        conexao.commit()
+        return True
+    except sqlite3.Error as erro:
+        print(f"ERRRO ao cadastrar paciente: {erro}")
+        conexao.rollback()
+        return False
+    finally:
+        conexao.close()
+
+
+
+def listar_pacientes():
+    """
+    Retorna uma lista de todos os pacientes cadastrados no banco de dados.
+    """
+    conexao = conectar()
+    if conexao is None:
+        return []
+    
+    try:
+        cursor = conexao.cursor()
+        cursor.execute("SELECT * FROM pacientes")
+        pacientes = cursor.fetchall()
+        return pacientes
+    except sqlite3.Error as erro:
+        print(f"ERRO ao listar pacientes: {erro}")
+        return []
+    finally:
+        conexao.close()
+
+
+
+def atualizar_medico(medico_id, nome, especialidade):
+    """
+    Atualiza nome e especialidade de um médico existente no banco de dados.
+    """
+    conexao = conectar()
+    if conexao is None:
+        return False
+
+    try:
+        cursor = conexao.cursor()
+        cursor.execute("UPDATE medicos SET nome = ?, especialidade = ? WHERE id = ?",
+                       (nome, especialidade, medico_id))
+        conexao.commit()
+        return cursor.rowcount > 0
+    except sqlite3.Error as erro:
+        print(f"ERRO ao atualizar médico: {erro}")
+        conexao.rollback()
+        return False
+    finally:
+        conexao.close()
+
+
+
+def excluir_medico(medico_id):
+    """
+    Remove um médico pelo ID, evitando erro se houver consultas vinculadas a ele.
+    """
+    conexao = conectar()
+    if conexao is None:
+        return False
+
+    try:
+        cursor = conexao.cursor()
+        cursor.execute("DELETE FROM medicos WHERE id = ?", (medico_id,))
+        conexao.commit()
+        return cursor.rowcount > 0
+    except sqlite3.IntegrityError:
+        print(f"ERRO: Não é possível excluir médico com consultas vinculadas.")
+        conexao.rollback()
+        return False
+    except sqlite3.Error as erro:
+        print(f"ERRO ao excluir médico: {erro}")
+        conexao.rollback()
+        return False
+    finally:
+        conexao.close()
+
+
+def atualizar_paciente(paciente_id, nome, idade):
+    """
+    Atualiza nome e idade de um paciente pelo ID
+    """
+    conexao = conectar()
+    if conexao is None:
+        return False
+
+    try:
+        cursor = conexao.cursor()
+        cursor.execute("UPDATE pacientes SET nome = ?, idade = ? WHERE id = ?", (nome, idade, paciente_id))
+        conexao.commit()
+        return cursor.rowcount > 0
+    except sqlite3.Error as erro:
+        print(f"ERRO ao atualizar paciente: {erro}")
+        conexao.rollback()
+        return False
+    finally:
+        conexao.close()
+
+
+def excluir_paciente(paciente_id):
+    """
+    Remove um paciente pelo ID, evitando erro se houver consultas vinculadas.
+    """
+    conexao = conectar()
+    if conexao is None:
+        return False
+    
+    try:
+        cursor = conexao.cursor()
+        cursor.execute("DELETE FROM pacientes WHERE is = ?", (paciente_id,))
+        conexao.commit()
+        return cursor.rowcount > 0
+    except sqlite3.IntegrityError:
+        print("ERRO: Não é possivel excluir paciente com consultas vinculadas.")
+        conexao.rollback()
+        return False
+    except sqlite3.Error as erro:
+        print(f"ERRO ao excluir paciente: {erro}")
+        conexao.rollback()
+        return False
+    finally:
+        conexao.close()

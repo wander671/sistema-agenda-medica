@@ -34,9 +34,19 @@
                 <p>Gerenciamento de consultas</p>
             </div>
 
-            <a href="/logout" class="btn-logout">
-                Sair
-            </a>
+            <nav class="dashboard-nav">
+                <a href="{{ url_for('medicos') }}" class="btn-nav">
+                    🩺 Médicos
+                </a>
+
+                <a href="{{ url_for('pacientes') }}" class="btn-nav">
+                    🧑 Pacientes
+                </a>
+
+                <a href="/logout" class="btn-logout">
+                    Sair
+                </a>
+            </nav>
 
         </header>
 
@@ -127,7 +137,7 @@
 
         </section>
 
-    
+    </div>
 
 
     <!-- JavaScript do Tabulator -->
