@@ -256,19 +256,91 @@ def excluir_paciente(paciente_id):
     conexao = conectar()
     if conexao is None:
         return False
-    
+
     try:
         cursor = conexao.cursor()
-        cursor.execute("DELETE FROM pacientes WHERE is = ?", (paciente_id,))
+        # Opcional: se quiser permitir excluir paciente que já tem consulta:
+        cursor.execute("DELETE FROM consultas WHERE paciente_id = ?", (paciente_id,))
+        cursor.execute("DELETE FROM pacientes WHERE id = ?", (paciente_id,))
         conexao.commit()
         return cursor.rowcount > 0
-    except sqlite3.IntegrityError:
-        print("ERRO: Não é possivel excluir paciente com consultas vinculadas.")
-        conexao.rollback()
-        return False
     except sqlite3.Error as erro:
-        print(f"ERRO ao excluir paciente: {erro}")
+        print(f"Erro ao excluir paciente: {erro}")
         conexao.rollback()
         return False
+    finally:
+        conexao.close()
+
+
+
+def cadastrar_consulta(paciente_id, medico_id, data, hora):
+    """
+    Insere uma nova consulta no banco de dados.
+    """
+    conexao = conectar()
+    if conexao is None:
+        return False, "ERRO ao conectar ao banco de dados."
+
+    try:
+        cursor = conexao.cursor()
+
+        # Verifica se o médico já tem consulta no mesmo dia e horário
+        cursor.execute(
+            """
+             SELECT id FROM consultas
+             WHERE medico_id = ? AND data = ? AND hora = ?
+            """,
+            (medico_id, data, hora)
+        )
+        conflito = cursor.fetchall()
+        if conflito:
+            return False, "Este médico já possui consulta agendada nessa data e horá:"
+
+        cursor.execute(
+            """
+            INSERT INTO consultas (paciente_id, medico_id, data, hora)
+            VALUES (?, ?, ?, ?)
+            """,
+            (paciente_id, medico_id, data, hora)
+        )
+        conexao.commit()
+        return True, "Consulta agendada com sucesso."
+    except sqlite3.IntegrityError as erro:
+        print(f"Erro de integridade ao cadastra consulta: {erro}")
+        conexao.rollback()
+        return False, "Paciente ou médico inválido."
+    except sqlite3.Erro as erro:
+        print(f"Erro ao cadastrar consulta: {erro}")
+        conexao.rollback()
+        return False, "Erro ao salvar consulta no banco."
+    finally:
+        conexao.close()
+
+
+
+
+def listar_consultas():
+    conexao = conectar()
+    if conexao is None:
+        return []
+
+    try:
+        cursor = conexao.cursor()
+        cursor.execute("""
+            SELECT
+                consultas.id,
+                pacientes.nome AS paciente,
+                medicos.nome AS medico,
+                consultas.data,
+                consultas.hora
+            FROM consultas
+            JOIN pacientes ON consultas.paciente_id = pacientes.id
+            JOIN medicos ON consultas.medico_id = medicos.id
+            ORDER BY consultas.id DESC
+        """)
+        return cursor.fetchall()
+    except sqlite3.Error as erro:
+        print(f"Erro ao listar consultas: {erro}")
+        return []
     finally:
         conexao.close()

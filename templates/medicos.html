@@ -3,67 +3,87 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gerenciamento de Médicos - Agenda Médica</title>
+    <title>Médicos — Agenda Médica</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
     <div class="container">
         <header>
-            <h1>🩺 Gerenciamento de Médicos</h1>
-            <p>Logado como: <strong>{{ usuario }}</strong></p>
-            <nav>
-                <a href="{{ url_for('dashboard') }}" class="btn-voltar">← Voltar para o Dashboard</a>
+            <div>
+                <h1>Corpo Clínico</h1>
+                <p>Cadastro e manutenção de médicos · Operador: <strong>{{ usuario }}</strong></p>
+            </div>
+            <nav aria-label="Navegação principal">
+                <a href="{{ url_for('dashboard') }}" class="btn-voltar">Agenda</a>
+                <a href="{{ url_for('consultas') }}" class="btn-voltar">Consultas</a>
+                <a href="{{ url_for('medicos') }}" class="btn-nav is-active">Médicos</a>
+                <a href="{{ url_for('pacientes') }}" class="btn-voltar">Pacientes</a>
                 <a href="{{ url_for('logout') }}" class="btn-sair">Sair</a>
             </nav>
         </header>
 
         <main>
-            <!-- Formulário de Cadastro -->
             <section class="card-formulario">
-                <h2>Cadastrar Novo Médico</h2>
-                <form action="/medicos" method="POST">
+                <h2>Novo médico</h2>
+                {% if erro %}
+                <div class="alerta-erro" role="alert">{{ erro }}</div>
+                {% endif %}
+
+                <form action="{{ url_for('medicos') }}" method="POST" class="form-grid">
                     <div class="form-group">
-                        <label for="nome">Nome do Médico:</label>
-                        <input type="text" id="nome" name="nome" required placeholder="Ex: Dr. Roberto">
+                        <label for="nome">Nome completo</label>
+                        <input type="text" id="nome" name="nome" placeholder="Ex.: Dra. Camila Souza" required>
                     </div>
                     <div class="form-group">
-                        <label for="especialidade">Especialidade:</label>
-                        <input type="text" id="especialidade" name="especialidade" required placeholder="Ex: Neurologista">
+                        <label for="especialidade">Especialidade</label>
+                        <input type="text" id="especialidade" name="especialidade" placeholder="Ex.: Cardiologia" required>
                     </div>
-                    <button type="submit" class="btn-salvar">Salvar Médico</button>
+                    <div class="form-actions">
+                        <button type="submit" class="btn-salvar">Cadastrar médico</button>
+                    </div>
                 </form>
             </section>
 
-            <!-- Tabela de Listagem -->
             <section class="card-tabela">
-                <h2>Médicos Cadastrados</h2>
-                <table>
-                    <thead>
-                        <tr>
-                            <th>ID</th>
-                            <th>Nome</th>
-                            <th>Especialidade</th>
-                            <th>Ações</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for medico in medicos %}
-                        <tr>
-                            <td>{{ medico.id }}</td>
-                            <td>{{ medico.nome }}</td>
-                            <td>{{ medico.especialidade }}</td>
-                            <td>
-                                <a href="{{ url_for('editar_medico', medico_id=medico.id) }}" class="btn-editar">Editar</a>
-                                <a href="{{ url_for('remover_medico', medico_id=medico.id) }}" class="btn-excluir">Excluir</a>
-                            </td>
-                        </tr>
-                        {% else %}
-                        <tr>
-                            <td colspan="3">Nenhum médico cadastrado ainda.</td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
+                <h2>Médicos cadastrados</h2>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Nome</th>
+                                <th>Especialidade</th>
+                                <th>Editar</th>
+                                <th>Excluir</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for medico in medicos %}
+                            <tr>
+                                <td>{{ medico.id }}</td>
+                                <td>{{ medico.nome }}</td>
+                                <td>{{ medico.especialidade }}</td>
+                                <td>
+                                    <form action="{{ url_for('editar_medico', medico_id=medico.id) }}" method="POST" style="display: flex; gap: 6px; flex-wrap: wrap;">
+                                        <input type="text" name="nome" value="{{ medico.nome }}" required style="height: 34px; padding: 0 8px; border: 1px solid var(--line); border-radius: 6px;">
+                                        <input type="text" name="especialidade" value="{{ medico.especialidade }}" required style="height: 34px; padding: 0 8px; border: 1px solid var(--line); border-radius: 6px;">
+                                        <button type="submit" class="btn-nav" style="padding: 6px 10px;">Salvar</button>
+                                    </form>
+                                </td>
+                                <td>
+                                    <form action="{{ url_for('remover_medico', medico_id=medico.id) }}" method="POST" onsubmit="return confirm('Excluir este médico?');">
+                                        <button type="submit" class="btn-excluir">Excluir</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="5">Nenhum médico cadastrado.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
             </section>
         </main>
     </div>

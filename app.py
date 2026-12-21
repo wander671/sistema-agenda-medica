@@ -1,5 +1,5 @@
 from flask import Flask, render_template, request, session, redirect, jsonify, url_for
-from banco import conectar, inicializar_banco, cadastrar_medico, listar_medicos, cadastrar_paciente, listar_pacientes,  atualizar_paciente, excluir_paciente, atualizar_medico, excluir_medico
+from banco import conectar, inicializar_banco, cadastrar_medico, listar_medicos, cadastrar_paciente, listar_pacientes, atualizar_paciente, excluir_paciente, atualizar_medico, excluir_medico, cadastrar_consulta,      listar_consultas
 from werkzeug.security import generate_password_hash, check_password_hash
 import requests
 import sqlite3
@@ -213,7 +213,7 @@ def dashboard():
 
     # Verifica se existe um usuário logado
     if "usuario" not in session:
-        return redirect(url_for("login"))
+        return redirect(url_for("inicio"))
 
     return render_template("dashboard.html", usuario=session["usuario"])
 
@@ -294,7 +294,7 @@ def medicos():
     return render_template("medicos.html", medicos=lista_medicos, usuario=session["usuario"])
 
 
-
+# Rota para listar e cadastrar pacientes
 @app.route("/pacientes", methods=["GET", "POST"])
 def pacientes():
     # Exige usuário autenticado antes de acessar ou cadastrar pacientes
@@ -320,6 +320,7 @@ def pacientes():
 
 
 
+# Rota para editar medicos
 @app.route("/medicos/<int:medico_id>/editar", methods=["POST"])
 def editar_medico(medico_id):
     if "usuario" not in session:
@@ -334,8 +335,8 @@ def editar_medico(medico_id):
     return redirect(url_for("medicos"))
 
 
-
-@app.route("/pacientes/<int:paciente_id>/excluir", methods=["POST"])
+# Rota para excluir médicos
+@app.route("/medicos/<int:medico_id>/excluir", methods=["POST"])
 def remover_medico(medico_id):
     if "usuario" not in session:
         return redirect(url_for("inicio"))
@@ -344,7 +345,7 @@ def remover_medico(medico_id):
     return redirect(url_for("medicos"))
 
 
-
+# Rota para editar pacientes
 @app.route("/pacientes/<int:paciente_id>/editar", methods=["POST"])
 def editar_paciente(paciente_id):
     if "usuario" not in session:
@@ -356,12 +357,12 @@ def editar_paciente(paciente_id):
     if nome and idade_raw.isdigit():
         idade = int(idade_raw)
         if idade > 0:
-            atualizar_pacientes(paciente_id, nome, idade)
+            atualizar_paciente(paciente_id, nome, idade)
 
     return redirect(url_for("pacientes"))
 
 
-
+# Rota para excluir pacientes
 @app.route("/pacientes/<int:paciente_id>/excluir", methods=["POST"])
 def remover_paciente(paciente_id):
     if "usuario" not in session:
@@ -372,7 +373,51 @@ def remover_paciente(paciente_id):
 
 
 
-         
+# Rota para listar e cadastrar consultas
+@app.route("/consultas", methods=["GET", "POST"])
+def consultas():
+    if "usuario" not in session:
+        return redirect(url_for("inicio"))
+
+    if request.method == "POST":
+        paciente_id_raw = request.form.get("paciente_id", "").strip()
+        medico_id_raw = request.form.get("medico_id", "").strip()
+        data = request.form.get("data", "").strip()
+        hora = request.form.get("hora", "").strip()
+
+        if paciente_id_raw.isdigit() and medico_id_raw.isdigit() and data and hora:
+            ok, mensagem = cadastrar_consulta(
+                int(paciente_id_raw), int(medico_id_raw), data, hora
+            )
+            if not ok:
+                return render_template(
+                    "consultas.html",
+                    consultas=listar_consultas(),
+                    pacientes=listar_pacientes(),
+                    medicos=listar_medicos(),
+                    usuario=session["usuario"],
+                    erro=mensagem
+                )
+            return redirect(url_for("consultas"))
+    
+    lista_pacientes = listar_pacientes()
+    lista_medicos = listar_medicos()
+
+    conexao = conectar()
+    cursor = conexao.cursor()
+    cursor.execute("""
+        SELECT consultas.id, pacientes.nome AS paciente, medicos.nome AS medico, consultas.data, consultas.hora
+        FROM consultas
+        JOIN pacientes ON consultas.paciente_id = pacientes.id
+        JOIN medicos ON consultas.medico_id = medicos.id
+        ORDER BY consultas.id DESC
+    """)
+    lista_consultas = cursor.fetchall()
+    conexao.close()
+
+    return render_template("consultas.html", consultas=lista_consultas, pacientes=lista_pacientes, medicos=lista_medicos, usuario=session["usuario"])
+                
+
 
 
 # Verifica se este arquivo de código está sendo executado diretamente pelo terminal

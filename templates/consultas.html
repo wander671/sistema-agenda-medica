@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Consultas — Agenda Médica</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div>
+                <h1>Consultas</h1>
+                <p>Agendamento e conferência de horários · Operador: <strong>{{ usuario }}</strong></p>
+            </div>
+            <nav aria-label="Navegação principal">
+                <a href="{{ url_for('dashboard') }}" class="btn-voltar">Agenda</a>
+                <a href="{{ url_for('consultas') }}" class="btn-nav is-active">Consultas</a>
+                <a href="{{ url_for('medicos') }}" class="btn-voltar">Médicos</a>
+                <a href="{{ url_for('pacientes') }}" class="btn-voltar">Pacientes</a>
+                <a href="{{ url_for('logout') }}" class="btn-sair">Sair</a>
+            </nav>
+        </header>
+
+        <main>
+            <section class="card-formulario">
+                <h2>Agendar nova consulta</h2>
+
+                {% if erro %}
+                <div class="alerta-erro" role="alert">{{ erro }}</div>
+                {% endif %}
+
+                {% with mensagens = get_flashed_messages(with_categories=true) %}
+                    {% if mensagens %}
+                        {% for categoria, mensagem in mensagens %}
+                        <div class="{% if categoria == 'erro' %}alerta-erro{% else %}alerta-sucesso{% endif %}" role="alert">
+                            {{ mensagem }}
+                        </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+
+                <form action="{{ url_for('consultas') }}" method="POST" class="form-grid">
+                    <div class="form-group">
+                        <label for="paciente_id">Paciente</label>
+                        <select id="paciente_id" name="paciente_id" required>
+                            <option value="">Selecione um paciente...</option>
+                            {% for paciente in pacientes %}
+                            <option value="{{ paciente.id }}">{{ paciente.nome }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="medico_id">Médico</label>
+                        <select id="medico_id" name="medico_id" required>
+                            <option value="">Selecione um médico...</option>
+                            {% for medico in medicos %}
+                            <option value="{{ medico.id }}">{{ medico.nome }} ({{ medico.especialidade }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="data">Data</label>
+                        <input type="date" id="data" name="data" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="hora">Hora</label>
+                        <input type="time" id="hora" name="hora" required>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn-salvar">Salvar consulta</button>
+                    </div>
+                </form>
+            </section>
+
+            <section class="card-tabela">
+                <h2>Consultas agendadas</h2>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Paciente</th>
+                                <th>Médico</th>
+                                <th>Data</th>
+                                <th>Hora</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for consulta in consultas %}
+                            <tr>
+                                <td>{{ consulta.id }}</td>
+                                <td>{{ consulta.paciente }}</td>
+                                <td>{{ consulta.medico }}</td>
+                                <td>{{ consulta.data }}</td>
+                                <td>{{ consulta.hora }}</td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="5">Nenhuma consulta agendada ainda.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+</body>
+</html>

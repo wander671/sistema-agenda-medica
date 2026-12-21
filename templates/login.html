@@ -3,88 +3,46 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login | Agenda Médica</title>
-
+    <title>Acesso — Agenda Médica</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
-
 <body>
-
-    <div class="login-container">
-
-        <div class="login-card">
-
-            <div class="logo">
-                🏥
+    <div class="dashboard-container" style="max-width: 440px; margin-top: 64px;">
+        <header class="dashboard-header" style="margin-bottom: 16px;">
+            <div>
+                <h1>Agenda Médica</h1>
+                <p>Acesso da recepção e equipe clínica</p>
             </div>
+        </header>
 
-            <h1>Agenda Médica</h1>
-            <p class="subtitle">Acesse o sistema</p>
+        <section class="consultas-card">
+            <h2>Entrar no sistema</h2>
+            <p style="margin: 0 0 16px; color: var(--ink-muted); font-size: 0.9rem;">
+                Informe suas credenciais para gerenciar consultas, médicos e pacientes.
+            </p>
 
-            <form action="/login" method="POST">
+            {% if erro %}
+            <div class="alerta-erro" role="alert">{{ erro }}</div>
+            {% endif %}
 
-                <div class="input-group">
+            <form action="{{ url_for('login') }}" method="POST" class="form-grid" style="grid-template-columns: 1fr;">
+                <div class="form-group">
                     <label for="usuario">Usuário</label>
-
-                    <input
-                        type="text"
-                        id="usuario"
-                        name="usuario"
-                        placeholder="Digite seu usuário"
-                        required
-                    >
+                    <input type="text" id="usuario" name="usuario" required autocomplete="username" autofocus>
                 </div>
 
-                <div class="input-group">
+                <div class="form-group">
                     <label for="senha">Senha</label>
-
-                    <div class="password-container">
-                        <input
-                            type="password"
-                            id="senha"
-                            name="senha"
-                            placeholder="Digite sua senha"
-                            required
-                        >
-
-                        <button
-                            type="button"
-                            class="toggle-password"
-                            onclick="mostrarSenha()"
-                        >
-                            👁️
-                        </button>
-                    </div>
+                    <input type="password" id="senha" name="senha" required autocomplete="current-password">
                 </div>
 
-                <button type="submit" class="btn-login">
-                    Entrar
-                </button>
-
+                <div class="form-actions" style="justify-content: stretch;">
+                    <button type="submit" class="btn-salvar" style="width: 100%; justify-content: center;">
+                        Entrar
+                    </button>
+                </div>
             </form>
-
-            <!-- Aviso discreto de credenciais para recrutadores -->
-            <div style="margin-top: 20px; padding: 12px; background-color: #f8f9fa; border: 1px solid #e9ecef; border-radius: 8px; font-size: 0.85rem; color: #495057; text-align: center;">
-                <p style="margin: 0 0 6px 0; font-weight: bold; color: #212529;">🔑 Acesso para Demonstração</p>
-                <p style="margin: 2px 0;">Usuário: <code style="background: #e9ecef; padding: 2px 6px; border-radius: 4px; color: #d63384;">admin</code></p>
-                <p style="margin: 2px 0;">Senha: <code style="background: #e9ecef; padding: 2px 6px; border-radius: 4px; color: #d63384;">123</code></p>
-            </div>
-
-        </div>
-
+        </section>
     </div>
-
-    <script>
-        function mostrarSenha() {
-            const senha = document.getElementById("senha");
-
-            if (senha.type === "password") {
-                senha.type = "text";
-            } else {
-                senha.type = "password";
-            }
-        }
-    </script>
-
 </body>
 </html>

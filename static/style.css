@@ -1,298 +1,305 @@
+@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap");
+
+:root {
+    --bg: #f7f6f2;
+    --surface: #ffffff;
+    --surface-subtle: #f1efe9;
+    --ink: #1c2321;
+    --ink-muted: #5c6662;
+    --line: #e3dfd5;
+    --accent: #1f5c4d;
+    --accent-ink: #ffffff;
+    --accent-soft: #e6f0ec;
+    --danger: #9e2a2b;
+    --danger-soft: #fbeaea;
+    --ok: #1e6043;
+    --ok-soft: #e7f4ed;
+    --radius: 10px;
+}
+
 * {
-    margin: 0;
-    padding: 0;
     box-sizing: border-box;
 }
 
 body {
-    font-family: Arial, sans-serif;
-    background: linear-gradient(135deg, #0f172a, #1e3a5f);
-    min-height: 100vh;
+    margin: 0;
+    font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+}
+
+.dashboard-container,
+.container {
+    max-width: 1180px;
+    margin: 28px auto;
+    padding: 0 20px;
+}
+
+/* Cabeçalho editorial de clínica */
+.dashboard-header,
+header {
     display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.login-container {
-    width: 100%;
-    padding: 20px;
-}
-
-.login-card {
-    max-width: 400px;
-    margin: auto;
-    background: white;
-    padding: 40px;
-    border-radius: 18px;
-    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.25);
-    text-align: center;
-}
-
-.logo {
-    font-size: 50px;
-    margin-bottom: 10px;
-}
-
-.login-card h1 {
-    color: #1e3a5f;
-    margin-bottom: 8px;
-}
-
-.subtitle {
-    color: #64748b;
-    margin-bottom: 30px;
-}
-
-.input-group {
-    text-align: left;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 16px;
+    padding: 20px 24px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-top: 3px solid var(--accent);
+    border-radius: var(--radius);
     margin-bottom: 20px;
 }
 
-.input-group label {
-    display: block;
-    margin-bottom: 7px;
-    color: #334155;
-    font-weight: bold;
+.dashboard-header h1,
+header h1 {
+    margin: 0;
+    font-size: 1.45rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
 }
 
-.input-group input {
-    width: 100%;
-    padding: 13px;
-    border: 1px solid #cbd5e1;
-    border-radius: 8px;
-    font-size: 15px;
-    outline: none;
+.dashboard-header p,
+header p {
+    margin: 4px 0 0;
+    font-size: 0.9rem;
+    color: var(--ink-muted);
 }
 
-.input-group input:focus {
-    border-color: #2563eb;
-    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
-}
-
-.password-container {
-    position: relative;
-}
-
-.password-container input {
-    padding-right: 45px;
-}
-
-.toggle-password {
-    position: absolute;
-    right: 10px;
-    top: 50%;
-    transform: translateY(-50%);
-    border: none;
-    background: transparent;
-    cursor: pointer;
-    font-size: 18px;
-}
-
-.btn-login {
-    width: 100%;
-    padding: 14px;
-    border: none;
-    border-radius: 8px;
-    background: #2563eb;
-    color: white;
-    font-size: 16px;
-    font-weight: bold;
-    cursor: pointer;
-    transition: 0.3s;
-}
-
-.btn-login:hover {
-    background: #1d4ed8;
-    transform: translateY(-2px);
-}
-
-@media (max-width: 480px) {
-
-    .login-card {
-        padding: 30px 20px;
-    }
-
-    .login-card h1 {
-        font-size: 25px;
-    }
-}
-
-/* =========================================
-   DASHBOARD
-========================================= */
-
-.dashboard-container {
-    width: 100%;
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 30px 20px;
-}
-
-
-/* Cabeçalho */
-
-.dashboard-header {
-    background: white;
-    border-radius: 18px;
-    padding: 25px 30px;
+.dashboard-nav,
+nav {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    justify-content: space-between;
-    margin-bottom: 25px;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+    gap: 8px;
 }
 
-.dashboard-logo {
-    font-size: 35px;
-    margin-bottom: 5px;
-}
-
-.dashboard-header h1 {
-    color: #1e3a5f;
-    margin-bottom: 5px;
-}
-
-.dashboard-header p {
-    color: #64748b;
-}
-
-
-/* Botão sair */
-
-.btn-logout {
-    text-decoration: none;
-    background: #dc2626;
-    color: white;
-    padding: 11px 20px;
+.btn-nav,
+.btn-voltar,
+.btn-salvar {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 9px 14px;
     border-radius: 8px;
-    font-weight: bold;
-    transition: 0.3s;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    text-decoration: none;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
-.btn-logout:hover {
-    background: #b91c1c;
-    transform: translateY(-2px);
+.btn-nav:hover,
+.btn-voltar:hover {
+    background: var(--surface-subtle);
+    border-color: #cfc9bc;
 }
 
-
-/* Boas-vindas */
-
-.welcome-card {
-    background: white;
-    border-radius: 18px;
-    padding: 25px 30px;
-    margin-bottom: 25px;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.10);
+.btn-nav.is-active,
+.btn-salvar {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-ink);
 }
 
-.welcome-card h2 {
-    color: #1e3a5f;
-    margin-bottom: 8px;
+.btn-salvar:hover {
+    background: #17483c;
 }
 
-.welcome-card p {
-    color: #64748b;
+.btn-excluir,
+.btn-logout,
+.btn-sair {
+    display: inline-flex;
+    align-items: center;
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: 1px solid #e6c6c6;
+    background: var(--danger-soft);
+    color: var(--danger);
+    text-decoration: none;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
 }
 
+.btn-excluir:hover,
+.btn-logout:hover,
+.btn-sair:hover {
+    background: #f5d6d6;
+}
 
-/* Consultas */
-
-.consultas-card {
-    background: white;
-    border-radius: 18px;
-    padding: 30px;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+/* Cartões */
+.welcome-card,
+.consultas-card,
+.card-formulario,
+.card-tabela {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 22px 24px;
+    margin-bottom: 18px;
 }
 
 .section-header {
-    margin-bottom: 25px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 16px;
 }
 
-.section-header h2 {
-    color: #1e3a5f;
-    margin-bottom: 6px;
+.section-header h2,
+.card-formulario h2,
+.card-tabela h2 {
+    margin: 0 0 4px;
+    font-size: 1.08rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
 }
 
-.section-header p {
-    color: #64748b;
+/* Formulários e busca */
+.search-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: flex-end;
+    margin-bottom: 16px;
 }
 
-
-/* Busca */
-
-.search-box {
-    margin-bottom: 25px;
+.search-box,
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 200px;
+    flex: 1;
 }
 
-.search-box label {
-    display: block;
-    margin-bottom: 8px;
-    font-weight: bold;
-    color: #334155;
+.search-box label,
+.form-group label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--ink-muted);
 }
 
-.search-box input {
-    width: 100%;
-    padding: 13px 15px;
-    border: 1px solid #cbd5e1;
+.search-box input,
+.form-group input,
+.form-group select {
+    height: 40px;
+    padding: 0 12px;
+    border: 1px solid var(--line);
     border-radius: 8px;
-    font-size: 15px;
-    outline: none;
+    background: var(--surface);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 0.92rem;
 }
 
-.search-box input:focus {
-    border-color: #2563eb;
-    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+.search-box input:focus,
+.form-group input:focus,
+.form-group select:focus {
+    outline: 2px solid var(--accent-soft);
+    border-color: var(--accent);
 }
 
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px;
+}
 
-/* Tabela */
+.form-actions {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 4px;
+}
 
+/* Alertas */
+.alerta-erro {
+    background: var(--danger-soft);
+    color: var(--danger);
+    border: 1px solid #e6b8b8;
+    border-left: 4px solid var(--danger);
+    padding: 12px 14px;
+    border-radius: 8px;
+    margin-bottom: 14px;
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+.alerta-sucesso {
+    background: var(--ok-soft);
+    color: var(--ok);
+    border: 1px solid #b7dec9;
+    border-left: 4px solid var(--ok);
+    padding: 12px 14px;
+    border-radius: 8px;
+    margin-bottom: 14px;
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+/* Tabelas */
+.table-wrapper,
 .table-container {
-    width: 100%;
     overflow-x: auto;
 }
 
-
-/* Botão excluir */
-
-.btn-excluir {
-    background: #dc2626;
-    color: white;
-    border: none;
-    padding: 6px 10px;
-    border-radius: 6px;
-    cursor: pointer;
-    font-weight: bold;
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
 }
 
-.btn-excluir:hover {
-    background: #b91c1c;
+thead th {
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--ink-muted);
+    background: var(--surface-subtle);
+    padding: 11px 14px;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
 }
 
+tbody td {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--line);
+    font-size: 0.92rem;
+}
 
-/* Responsividade */
+tbody tr:hover {
+    background: #faf9f6;
+}
 
-@media (max-width: 700px) {
+/* Harmonização mínima do Tabulator com o tema da clínica */
+.tabulator {
+    border: 1px solid var(--line) !important;
+    border-radius: 8px !important;
+    background: var(--surface) !important;
+    font-family: inherit !important;
+    font-variant-numeric: tabular-nums;
+}
 
-    .dashboard-container {
-        padding: 15px;
-    }
+.tabulator .tabulator-header {
+    background: var(--surface-subtle) !important;
+    border-bottom: 1px solid var(--line) !important;
+}
 
-    .dashboard-header {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 20px;
-    }
-
-    .btn-logout {
-        width: 100%;
-        text-align: center;
-    }
-
-    .welcome-card,
-    .consultas-card {
-        padding: 20px;
-    }
-
+.tabulator .tabulator-col-title {
+    font-size: 0.78rem !important;
+    font-weight: 700 !important;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--ink-muted) !important;
 }
